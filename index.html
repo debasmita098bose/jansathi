@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JanSathi – demo prototype</title>
+<meta name="claude:search" content="JanSathi is a mobile-first demo app that helps people find public welfare schemes by speaking or typing in Odia, Bengali, Hindi or English. It asks a few questions, shows possible scheme matches with a checklist, and clearly marks all data as unverified demo samples.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#faf6ee;--card:#fff;--ink:#1c2b24;--mute:#4a5a52;--g:#1f5d46;--gs:#e2eee7;--line:#d6cfbf;--warn:#fff1cc;--warnb:#a86a00;--on:#fff;--focus:#0b5cad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111916;--card:#1a2520;--ink:#eef3ef;--mute:#b4c2ba;--g:#6fcf9f;--gs:#23372d;--line:#35463d;--warn:#3a2f12;--warnb:#e0a83c;--on:#0d1a14;--focus:#8ec5ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111916;--card:#1a2520;--ink:#eef3ef;--mute:#b4c2ba;--g:#6fcf9f;--gs:#23372d;--line:#35463d;--warn:#3a2f12;--warnb:#e0a83c;--on:#0d1a14;--focus:#8ec5ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans","Noto Sans Oriya","Noto Sans Bengali","Noto Sans Devanagari",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.logo{font-weight:700;font-size:1.25rem;color:var(--g)}
+select{font:inherit;min-height:48px;padding:6px 12px;border:2px solid var(--g);border-radius:12px;background:var(--card);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.7rem;line-height:1.25;margin:.4em 0}h2{font-size:1.3rem;margin:.8em 0 .3em}h3{font-size:1.05rem;margin:1em 0 .2em;color:var(--g)}
+.sub{color:var(--mute)}
+button,.btn{font:inherit;min-height:56px;padding:10px 20px;border-radius:14px;border:2px solid var(--g);background:var(--card);color:var(--g);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+button.p{background:var(--g);color:var(--on)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.langs button{font-size:1.35rem;min-height:84px}
+.banner{background:var(--warn);border-left:5px solid var(--warnb);padding:10px 14px;border-radius:10px;font-size:.95rem;margin:12px 0}
+.note{color:var(--mute);font-size:.95rem}.note:empty{display:none}
+.msg{max-width:88%;padding:12px 16px;border-radius:18px;margin:10px 0;background:var(--card);border:1px solid var(--line)}
+.msg.u{margin-left:auto;background:var(--g);color:var(--on);border-color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.mic{width:96px;height:96px;border-radius:50%;font-size:1rem;flex-direction:column;gap:2px;padding:0;background:var(--g);color:var(--on)}
+.mic.on{animation:pu 1.2s infinite;background:#b3261e;border-color:#b3261e;color:#fff}
+@keyframes pu{50%{box-shadow:0 0 0 14px rgba(179,38,30,.25)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.ctl{display:flex;align-items:center;gap:16px;margin:16px 0}
+#stat{font-weight:600}
+form{display:flex;gap:10px}input[type=text]{flex:1;min-width:0;font:inherit;min-height:56px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}
+.card h2{margin-top:0}.fit{background:var(--gs);border-radius:12px;padding:10px 14px}
+.tag{display:inline-block;font-size:.8rem;border:1px solid var(--warnb);color:var(--warnb);border-radius:99px;padding:0 10px}
+ul{padding-left:1.2em;margin:.3em 0}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:6px 0}.chk input{width:28px;height:28px;flex:none;margin-top:4px;accent-color:var(--g)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+a{color:var(--g);font-weight:600}.sr{position:absolute;left:-9999px}
+.tg{display:flex;gap:10px;align-items:center;min-height:48px}.tg input{width:24px;height:24px;accent-color:var(--g)}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="app"></main>
+<script>
+/* ---------- UI text (en/hi/bn/or). Replace or extend freely. ---------- */
+const T={
+en:{tag:"Speak or type. Find public schemes that may help you.",pick:"Choose your language",demo:"Demo prototype. Scheme details are sample summaries, not verified and not live. Always check the official source.",priv:"We don’t ask for Aadhaar, bank details or passwords, and nothing you say is saved.",speak:"Speak",stop:"Stop",listening:"Listening… speak now",ph:"Type here",send:"Send",reply:"Read replies aloud",hello:"Namaste! I’m JanSathi. I’ll ask a few short questions to find schemes that may help you.",
+retry:"Sorry, I didn’t catch that. Please tap an option or try again.",sens:"Please don’t share ID, bank or password details. Just answer the question.",sttFail:"Voice input isn’t available or didn’t work for this language here. Please type or tap an answer.",noSTT:"Voice input isn’t supported in this browser. Please type or tap your answers.",noVoice:"Spoken replies aren’t available in this language on your device. Text is shown instead.",
+ask:{need:"What kind of help are you looking for?",state:"Which state do you live in?",age:"What is your age range?",occ:"What work do you do?"},
+needs:{farm:"Farming support",health:"Health cover",work:"Work & income",unsure:"Not sure"},
+states:{odisha:"Odisha",wb:"West Bengal",other:"Other"},ages:{u18:"Under 18",a18:"18–40",a41:"41–59",a60:"60+"},
+occs:{farmer:"Farmer",labour:"Daily-wage worker",home:"Homemaker",student:"Student",other:"Other"},
+res:"Schemes that may help you",youSaid:"What you told me",whyT:"Why this may fit you",whyNeed:"it matches the kind of help you asked for",whyOcc:"your work may match who it is meant for",whyAge:"your age range may fit its usual range",
+unc:"This is not a decision on your eligibility. These are possible matches from a small demo list. Rules change and differ by state, so confirm on the official source. JanSathi has not applied for anything.",
+who:"May help",elig:"Key eligibility points",ben:"Benefit",steps:"Steps to apply (tick as you go)",src:"Official source",enNote:"Scheme details are shown in English in this demo; translation is not available yet.",
+noMatch:"I couldn’t find a match in this small demo list. Please search the official portal below or ask your nearest block, panchayat or district office.",over:"Start over",change:"Change language",listenRes:"Listen to summary",official:"Search official portal (myScheme)",confirm:"Review everything yourself before you apply anywhere. JanSathi never applies for you."},
+hi:{tag:"बोलकर या लिखकर बताइए। जानिए कौन-सी सरकारी योजनाएँ आपके काम आ सकती हैं।",pick:"अपनी भाषा चुनें",demo:"डेमो प्रोटोटाइप। योजनाओं की जानकारी नमूना सारांश है, सत्यापित या लाइव नहीं। हमेशा आधिकारिक स्रोत जाँचें।",priv:"हम आधार, बैंक विवरण या पासवर्ड नहीं माँगते, और आपकी कही बात सहेजी नहीं जाती।",speak:"बोलिए",stop:"रोकें",listening:"सुन रहा हूँ… अब बोलिए",ph:"यहाँ लिखें",send:"भेजें",reply:"जवाब बोलकर सुनाएँ",hello:"नमस्ते! मैं जनसाथी हूँ। आपके लिए उपयोगी योजनाएँ खोजने के लिए मैं कुछ छोटे सवाल पूछूँगा।",
+retry:"माफ़ कीजिए, मैं समझ नहीं पाया। कृपया कोई विकल्प चुनें या फिर कोशिश करें।",sens:"कृपया पहचान, बैंक या पासवर्ड की जानकारी साझा न करें। बस सवाल का जवाब दें।",sttFail:"इस भाषा के लिए आवाज़ से इनपुट यहाँ उपलब्ध नहीं है या काम नहीं किया। कृपया लिखें या विकल्प चुनें।",noSTT:"इस ब्राउज़र में आवाज़ से इनपुट समर्थित नहीं है। कृपया लिखें या विकल्प चुनें।",noVoice:"आपके डिवाइस पर इस भाषा में बोलकर जवाब उपलब्ध नहीं है। जवाब लिखे हुए दिखेंगे।",
+ask:{need:"आप किस तरह की मदद ढूँढ रहे हैं?",state:"आप किस राज्य में रहते हैं?",age:"आपकी उम्र कितनी है?",occ:"आप क्या काम करते हैं?"},
+needs:{farm:"खेती में मदद",health:"स्वास्थ्य बीमा",work:"रोज़गार / आय",unsure:"पता नहीं"},
+states:{odisha:"ओडिशा",wb:"पश्चिम बंगाल",other:"अन्य"},ages:{u18:"18 से कम",a18:"18–40",a41:"41–59",a60:"60+"},
+occs:{farmer:"किसान",labour:"दिहाड़ी मज़दूर",home:"गृहिणी",student:"छात्र",other:"अन्य"},
+res:"आपके काम आ सकने वाली योजनाएँ",youSaid:"आपने बताया",whyT:"यह आपके लिए क्यों उपयोगी हो सकती है",whyNeed:"यह आपकी बताई मदद से मेल खाती है",whyOcc:"आपका काम इसके लक्षित लोगों से मेल खा सकता है",whyAge:"आपकी उम्र इसकी सामान्य सीमा में आ सकती है",
+unc:"यह आपकी पात्रता का निर्णय नहीं है। ये एक छोटी डेमो सूची से संभावित मिलान हैं। नियम बदलते हैं और राज्य के अनुसार अलग होते हैं, इसलिए आधिकारिक स्रोत पर पुष्टि करें। जनसाथी ने कहीं आवेदन नहीं किया है।",
+who:"किसे मदद मिल सकती है",elig:"मुख्य पात्रता बिंदु",ben:"लाभ",steps:"आवेदन के चरण (करते जाएँ, टिक लगाएँ)",src:"आधिकारिक स्रोत",enNote:"इस डेमो में योजना का विवरण अंग्रेज़ी में है; अनुवाद अभी उपलब्ध नहीं है।",
+noMatch:"इस छोटी डेमो सूची में मुझे मिलान नहीं मिला। कृपया नीचे आधिकारिक पोर्टल खोजें या अपने नज़दीकी ब्लॉक, पंचायत या ज़िला कार्यालय से पूछें।",over:"फिर से शुरू करें",change:"भाषा बदलें",listenRes:"सारांश सुनें",official:"आधिकारिक पोर्टल खोजें (myScheme)",confirm:"कहीं भी आवेदन करने से पहले सब कुछ खुद जाँच लें। जनसाथी आपकी ओर से आवेदन नहीं करता।"},
+bn:{tag:"বলুন বা লিখুন। জানুন কোন সরকারি প্রকল্প আপনার কাজে লাগতে পারে।",pick:"আপনার ভাষা বেছে নিন",demo:"ডেমো প্রোটোটাইপ। প্রকল্পের তথ্য নমুনা সারাংশ, যাচাই করা বা লাইভ নয়। সবসময় সরকারি উৎস দেখে নিন।",priv:"আমরা আধার, ব্যাংকের তথ্য বা পাসওয়ার্ড চাই না, আর আপনার কথা সংরক্ষণ করা হয় না।",speak:"বলুন",stop:"থামান",listening:"শুনছি… এখন বলুন",ph:"এখানে লিখুন",send:"পাঠান",reply:"উত্তর পড়ে শোনান",hello:"নমস্কার! আমি জনসাথী। আপনার উপযোগী প্রকল্প খুঁজতে কয়েকটি ছোট প্রশ্ন করব।",
+retry:"দুঃখিত, বুঝতে পারিনি। অনুগ্রহ করে একটি বিকল্প বেছে নিন বা আবার চেষ্টা করুন।",sens:"অনুগ্রহ করে পরিচয়, ব্যাংক বা পাসওয়ার্ডের তথ্য দেবেন না। শুধু প্রশ্নের উত্তর দিন।",sttFail:"এই ভাষায় ভয়েস ইনপুট এখানে নেই বা কাজ করেনি। অনুগ্রহ করে লিখুন বা বিকল্প বেছে নিন।",noSTT:"এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে লিখুন বা বিকল্প বেছে নিন।",noVoice:"আপনার ডিভাইসে এই ভাষায় কথা বলে উত্তর শোনানো যাচ্ছে না। উত্তর লেখা আকারে দেখানো হবে।",
+ask:{need:"আপনি কী ধরনের সহায়তা খুঁজছেন?",state:"আপনি কোন রাজ্যে থাকেন?",age:"আপনার বয়স কত?",occ:"আপনি কী কাজ করেন?"},
+needs:{farm:"চাষে সহায়তা",health:"স্বাস্থ্য সুরক্ষা",work:"কাজ ও আয়",unsure:"জানি না"},
+states:{odisha:"ওড়িশা",wb:"পশ্চিমবঙ্গ",other:"অন্য"},ages:{u18:"১৮-র কম",a18:"১৮–৪০",a41:"৪১–৫৯",a60:"৬০+"},
+occs:{farmer:"কৃষক",labour:"দিনমজুর",home:"গৃহিণী",student:"ছাত্র/ছাত্রী",other:"অন্য"},
+res:"যে প্রকল্পগুলি আপনার কাজে লাগতে পারে",youSaid:"আপনি যা বলেছেন",whyT:"এটি কেন আপনার জন্য মানানসই হতে পারে",whyNeed:"আপনি যে ধরনের সহায়তা চেয়েছেন তার সঙ্গে মেলে",whyOcc:"আপনার কাজ এর উদ্দিষ্ট মানুষদের সঙ্গে মিলতে পারে",whyAge:"আপনার বয়স এর সাধারণ সীমার মধ্যে পড়তে পারে",
+unc:"এটি আপনার যোগ্যতার সিদ্ধান্ত নয়। একটি ছোট ডেমো তালিকা থেকে সম্ভাব্য মিল দেখানো হয়েছে। নিয়ম বদলায় এবং রাজ্যভেদে আলাদা হয়, তাই সরকারি উৎসে নিশ্চিত হন। জনসাথী কোথাও আবেদন করেনি।",
+who:"কাদের সাহায্য করতে পারে",elig:"যোগ্যতার মূল বিষয়",ben:"সুবিধা",steps:"আবেদনের ধাপ (করতে করতে টিক দিন)",src:"সরকারি উৎস",enNote:"এই ডেমোতে প্রকল্পের বিবরণ ইংরেজিতে দেখানো হয়েছে; অনুবাদ এখনও নেই।",
+noMatch:"এই ছোট ডেমো তালিকায় মিল পাইনি। নিচের সরকারি পোর্টালে খুঁজুন বা আপনার নিকটবর্তী ব্লক, পঞ্চায়েত বা জেলা অফিসে জিজ্ঞাসা করুন।",over:"আবার শুরু করুন",change:"ভাষা বদলান",listenRes:"সারাংশ শুনুন",official:"সরকারি পোর্টালে খুঁজুন (myScheme)",confirm:"যেকোনো জায়গায় আবেদনের আগে নিজে সব দেখে নিন। জনসাথী আপনার হয়ে আবেদন করে না।"},
+or:{tag:"କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ। ଜାଣନ୍ତୁ କେଉଁ ସରକାରୀ ଯୋଜନା ଆପଣଙ୍କ କାମରେ ଆସିପାରେ।",pick:"ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ",demo:"ଡେମୋ ପ୍ରୋଟୋଟାଇପ୍। ଯୋଜନା ସୂଚନା ନମୁନା ସାରାଂଶ, ଯାଞ୍ଚ ହୋଇନାହିଁ କିମ୍ବା ଲାଇଭ୍ ନୁହେଁ। ସବୁବେଳେ ସରକାରୀ ଉତ୍ସ ଦେଖନ୍ତୁ।",priv:"ଆମେ ଆଧାର, ବ୍ୟାଙ୍କ ବିବରଣୀ କିମ୍ବା ପାସୱାର୍ଡ ମାଗୁନାହୁଁ, ଏବଂ ଆପଣଙ୍କ କଥା ସଞ୍ଚୟ ହୁଏନାହିଁ।",speak:"କୁହନ୍ତୁ",stop:"ବନ୍ଦ କରନ୍ତୁ",listening:"ଶୁଣୁଛି… ବର୍ତ୍ତମାନ କୁହନ୍ତୁ",ph:"ଏଠାରେ ଲେଖନ୍ତୁ",send:"ପଠାନ୍ତୁ",reply:"ଉତ୍ତର ପଢ଼ି ଶୁଣାନ୍ତୁ",hello:"ନମସ୍କାର! ମୁଁ ଜନସାଥୀ। ଆପଣଙ୍କ ପାଇଁ ଉପଯୋଗୀ ଯୋଜନା ଖୋଜିବାକୁ କିଛି ଛୋଟ ପ୍ରଶ୍ନ ପଚାରିବି।",
+retry:"କ୍ଷମା କରନ୍ତୁ, ବୁଝିପାରିଲି ନାହିଁ। ଦୟାକରି ଗୋଟିଏ ବିକଳ୍ପ ବାଛନ୍ତୁ କିମ୍ବା ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",sens:"ଦୟାକରି ପରିଚୟ, ବ୍ୟାଙ୍କ କିମ୍ବା ପାସୱାର୍ଡ ବିବରଣୀ ଦିଅନ୍ତୁ ନାହିଁ। କେବଳ ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଅନ୍ତୁ।",sttFail:"ଏହି ଭାଷାରେ ଭଏସ୍ ଇନପୁଟ୍ ଏଠାରେ ଉପଲବ୍ଧ ନାହିଁ କିମ୍ବା କାମ କଲା ନାହିଁ। ଦୟାକରି ଲେଖନ୍ତୁ କିମ୍ବା ବିକଳ୍ପ ବାଛନ୍ତୁ।",noSTT:"ଏହି ବ୍ରାଉଜରରେ ଭଏସ୍ ଇନପୁଟ୍ ସମର୍ଥିତ ନୁହେଁ। ଦୟାକରି ଲେଖନ୍ତୁ କିମ୍ବା ବିକଳ୍ପ ବାଛନ୍ତୁ।",noVoice:"ଆପଣଙ୍କ ଡିଭାଇସରେ ଏହି ଭାଷାରେ କହି ଉତ୍ତର ଶୁଣାଯାଇପାରିବ ନାହିଁ। ଉତ୍ତର ଲେଖାରେ ଦେଖାଯିବ।",
+ask:{need:"ଆପଣ କେଉଁ ପ୍ରକାର ସହାୟତା ଖୋଜୁଛନ୍ତି?",state:"ଆପଣ କେଉଁ ରାଜ୍ୟରେ ରୁହନ୍ତି?",age:"ଆପଣଙ୍କ ବୟସ କେତେ?",occ:"ଆପଣ କ’ଣ କାମ କରନ୍ତି?"},
+needs:{farm:"ଚାଷ ସହାୟତା",health:"ସ୍ୱାସ୍ଥ୍ୟ ସୁରକ୍ଷା",work:"କାମ ଓ ଆୟ",unsure:"ଜାଣେ ନାହିଁ"},
+states:{odisha:"ଓଡ଼ିଶା",wb:"ପଶ୍ଚିମବଙ୍ଗ",other:"ଅନ୍ୟ"},ages:{u18:"୧୮ ରୁ କମ୍",a18:"୧୮–୪୦",a41:"୪୧–୫୯",a60:"୬୦+"},
+occs:{farmer:"ଚାଷୀ",labour:"ଦିନମଜୁରିଆ",home:"ଗୃହିଣୀ",student:"ଛାତ୍ର/ଛାତ୍ରୀ",other:"ଅନ୍ୟ"},
+res:"ଯେଉଁ ଯୋଜନା ଆପଣଙ୍କ କାମରେ ଆସିପାରେ",youSaid:"ଆପଣ ଯାହା କହିଲେ",whyT:"ଏହା କାହିଁକି ଆପଣଙ୍କ ପାଇଁ ଉପଯୁକ୍ତ ହୋଇପାରେ",whyNeed:"ଆପଣ ମାଗିଥିବା ସହାୟତା ସହ ମେଳ ଖାଏ",whyOcc:"ଆପଣଙ୍କ କାମ ଏହାର ଉଦ୍ଦିଷ୍ଟ ଲୋକଙ୍କ ସହ ମେଳ ଖାଇପାରେ",whyAge:"ଆପଣଙ୍କ ବୟସ ଏହାର ସାଧାରଣ ସୀମା ଭିତରେ ପଡ଼ିପାରେ",
+unc:"ଏହା ଆପଣଙ୍କ ଯୋଗ୍ୟତାର ନିଷ୍ପତ୍ତି ନୁହେଁ। ଏକ ଛୋଟ ଡେମୋ ତାଲିକାରୁ ସମ୍ଭାବ୍ୟ ମେଳ ଦେଖାଯାଇଛି। ନିୟମ ବଦଳେ ଏବଂ ରାଜ୍ୟ ଅନୁସାରେ ଭିନ୍ନ ହୁଏ, ତେଣୁ ସରକାରୀ ଉତ୍ସରେ ନିଶ୍ଚିତ କରନ୍ତୁ। ଜନସାଥୀ କେଉଁଠି ଆବେଦନ କରିନାହିଁ।",
+who:"କାହାକୁ ସାହାଯ୍ୟ ମିଳିପାରେ",elig:"ମୁଖ୍ୟ ଯୋଗ୍ୟତା ବିନ୍ଦୁ",ben:"ସୁବିଧା",steps:"ଆବେଦନର ପଦକ୍ଷେପ (କରିବା ସହ ଟିକ୍ କରନ୍ତୁ)",src:"ସରକାରୀ ଉତ୍ସ",enNote:"ଏହି ଡେମୋରେ ଯୋଜନାର ବିବରଣୀ ଇଂରାଜୀରେ ଅଛି; ଅନୁବାଦ ଏପର୍ଯ୍ୟନ୍ତ ଉପଲବ୍ଧ ନାହିଁ।",
+noMatch:"ଏହି ଛୋଟ ଡେମୋ ତାଲିକାରେ ମେଳ ମିଳିଲା ନାହିଁ। ଦୟାକରି ତଳେ ଥିବା ସରକାରୀ ପୋର୍ଟାଲରେ ଖୋଜନ୍ତୁ କିମ୍ବା ନିକଟସ୍ଥ ବ୍ଲକ୍, ପଞ୍ଚାୟତ ବା ଜିଲ୍ଲା କାର୍ଯ୍ୟାଳୟରେ ପଚାରନ୍ତୁ।",over:"ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ",change:"ଭାଷା ବଦଳାନ୍ତୁ",listenRes:"ସାରାଂଶ ଶୁଣନ୍ତୁ",official:"ସରକାରୀ ପୋର୍ଟାଲରେ ଖୋଜନ୍ତୁ (myScheme)",confirm:"ଯେକୌଣସି ସ୍ଥାନରେ ଆବେଦନ ପୂର୍ବରୁ ନିଜେ ସବୁ ଯାଞ୍ଚ କରନ୍ତୁ। ଜନସାଥୀ ଆପଣଙ୍କ ତରଫରୁ ଆବେଦନ କରେ ନାହିଁ।"}
+};
+
+/* ---------- DEMO DATA: unverified sample summaries. Replace with verified government data. ---------- */
+const MYSCHEME="https://www.myscheme.gov.in/";
+const SCH=[
+{id:"kisan",need:["farm"],occ:["farmer"],age:["a18","a41","a60"],src:"https://pmkisan.gov.in/",
+ name:{en:"PM-KISAN",hi:"पीएम-किसान",bn:"পিএম-কিষাণ",or:"ପିଏମ୍-କିଷାନ"},
+ who:{en:"Farmer families who hold cultivable land",hi:"खेती योग्य भूमि वाले किसान परिवार",bn:"চাষযোগ্য জমির মালিক কৃষক পরিবার",or:"ଚାଷ ଜମି ଥିବା କୃଷକ ପରିବାର"},
+ en:{elig:["Meant for landholding farmer families; rules and exclusions apply","Land records and a bank account in your name are usually needed","Some categories (for example, income-tax payers) may be excluded"],
+ ben:"Income support of about ₹6,000 a year, paid in instalments (confirm the current amount)",
+ steps:["Read the current rules on the official site","Collect your land record, ID proof and a bank account linked to your mobile","Apply on the portal or at a Common Service Centre or agriculture office","Review every entry yourself and keep the acknowledgement"]}},
+{id:"jay",need:["health"],occ:[],age:[],src:"https://pmjay.gov.in/",
+ name:{en:"Ayushman Bharat PM-JAY",hi:"आयुष्मान भारत पीएम-जय",bn:"আয়ুষ্মান ভারত পিএম-জেএওয়াই",or:"ଆୟୁଷ୍ମାନ ଭାରତ ପିଏମ୍-ଜେଏୱାଇ"},
+ who:{en:"Families identified through official socio-economic lists",hi:"सरकारी सामाजिक-आर्थिक सूची में चिह्नित परिवार",bn:"সরকারি সামাজিক-অর্থনৈতিক তালিকায় চিহ্নিত পরিবার",or:"ସରକାରୀ ତାଲିକାରେ ଚିହ୍ନିତ ପରିବାର"},
+ en:{elig:["Families are usually identified from official lists rather than by applying","Eligibility is checked with ID at an official centre or portal","States may run their own or different health schemes, so check your state"],
+ ben:"Hospital cover of up to about ₹5 lakh per family per year at listed hospitals (confirm current terms)",
+ steps:["Check on the official site whether your family is listed","Keep your family ID documents ready","Visit a listed hospital’s help desk or a Common Service Centre","Ask about the e-card process and keep copies"]}},
+{id:"eshram",need:["work"],occ:["labour","farmer","home"],age:["a18","a41"],src:"https://eshram.gov.in/",
+ name:{en:"e-Shram registration",hi:"ई-श्रम पंजीकरण",bn:"ই-শ্রম নিবন্ধন",or:"ଇ-ଶ୍ରମ ପଞ୍ଜୀକରଣ"},
+ who:{en:"Unorganised-sector workers",hi:"असंगठित क्षेत्र के श्रमिक",bn:"অসংগঠিত ক্ষেত্রের শ্রমিক",or:"ଅସଂଗଠିତ କ୍ଷେତ୍ରର ଶ୍ରମିକ"},
+ en:{elig:["For unorganised-sector workers, roughly aged 16–59","Usually not for people already covered by EPFO, ESIC or NPS","Registration is free at the portal or a Common Service Centre"],
+ ben:"A national worker ID and possible accident-insurance cover (confirm current terms)",
+ steps:["Read the current rules on the official site","Keep your ID proof and a mobile number linked to it ready","Register on the portal or at a Common Service Centre","Review the details yourself and keep your registration proof"]}}
+];
+
+/* ---------- state & helpers ---------- */
+const LN={en:"English",hi:"हिन्दी",bn:"বাংলা",or:"ଓଡ଼ିଆ"},LC={en:"en-IN",hi:"hi-IN",bn:"bn-IN",or:"or-IN"};
+const STEPS=["need","state","age","occ"],OPT={need:"needs",state:"states",age:"ages",occ:"occs"};
+const st={lang:null,log:[],ans:{},checks:{},speak:true,msg:"",listening:false,err:""};
+const t=()=>T[st.lang],cur=()=>STEPS.find(s=>!(s in st.ans));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,SS=window.speechSynthesis;
+const pick=(o)=>o[st.lang]||o.en;
+const label=(s,v)=>s==="state"&&!(v in t().states)?esc(v):t()[OPT[s]][v];
+
+/* ---------- keyword matching for typed/spoken answers (all 4 languages) ---------- */
+const KW={
+unsure:["not sure","don't know","জানি না","पता नहीं","ଜାଣେ ନାହିଁ"],
+health:["health","hospital","medical","insurance","স্বাস্থ্য","হাসপাতাল","চিকিৎসা","स्वास्थ्य","अस्पताल","इलाज","बीमा","ସ୍ୱାସ୍ଥ୍ୟ","ଡାକ୍ତର","ଚିକିତ୍ସା","ଔଷଧ"],
+work:["work","job","income","employment","wage","কাজ","আয়","রোজগার","काम","रोज़गार","रोजगार","आय","ମଜୁରି","କାମ","ଆୟ","ରୋଜଗାର"],
+farm:["farming","crop","agricultur","চাষ","কৃষি","খেত","खेती","फसल","ଚାଷ","କୃଷି","ଫସଲ"],
+farmer:["farmer","kisan","কৃষক","চাষি","চাষী","किसान","ଚାଷୀ","କୃଷକ"],
+labour:["labour","labor","wage worker","মজুর","मज़दूर","मजदूर","ମଜୁର"],
+home:["homemaker","housewife","গৃহিণী","गृहिणी","ଗୃହିଣୀ"],
+student:["student","ছাত্র","छात्र","ଛାତ୍ର"],
+other:["other","অন্য","अन्य","ଅନ୍ୟ"],
+odisha:["odisha","orissa","ଓଡ଼ିଶା","ଓଡିଶା","ওড়িশা","ওডিশা","ओडिशा","उड़ीसा"],
+wb:["west bengal","bengal","পশ্চিমবঙ্গ","পশ্চিম বাংলা","पश्चिम बंगाल","ପଶ୍ଚିମବଙ୍ଗ"]};
+const has=(k,s)=>KW[k].some(w=>s.includes(w));
+const nd=s=>s.replace(/[०-९০-৯୦-୯]/g,c=>{const p=c.codePointAt(0);return p-(p>=0xB66?0xB66:p>=0x9E6?0x9E6:0x966)});
+
+function submit(text){
+  text=text.trim();if(!text)return;
+  const l=text.toLowerCase(),n=nd(l),step=cur();let v=null;
+  if(n.replace(/\D/g,"").length>=9){st.msg=t().sens;return render()}
+  if(step==="need"){
+    const o=["farmer","labour","home","student"].find(k=>has(k,l));
+    v=has("unsure",l)?"unsure":["health","work","farm"].find(k=>has(k,l))||(o==="farmer"?"farm":null);
+    if(v&&o&&!("occ" in st.ans))st.ans.occ=o;
+  }else if(step==="state"){
+    v=has("odisha",l)?"odisha":has("wb",l)?"wb":(has("other",l)&&l.length<12)?"other":text.slice(0,40);
+  }else if(step==="age"){
+    const m=n.match(/\d+/);if(m){const a=+m[0];v=a<18?"u18":a<=40?"a18":a<=59?"a41":"a60"}
+  }else if(step==="occ"){
+    v=["farmer","labour","home","student","other"].find(k=>has(k,l))||null;
+  }
+  if(!v){st.msg=t().retry;return render()}
+  commit(step,v);
+}
+function commit(step,v){st.ans[step]=v;st.log.push(step);st.msg="";render();speakQ()}
+
+/* ---------- speech out ---------- */
+function voiceOK(){if(!SS||!st.lang)return false;const p=LC[st.lang].slice(0,2);return SS.getVoices().some(v=>v.lang.toLowerCase().replace("_","-").startsWith(p))}
+function say(text,force){
+  if(!SS||(!st.speak&&!force))return;SS.cancel();if(!voiceOK())return;
+  const u=new SpeechSynthesisUtterance(text);u.lang=LC[st.lang];
+  u.voice=SS.getVoices().find(v=>v.lang.toLowerCase().replace("_","-").startsWith(LC[st.lang].slice(0,2)));
+  SS.speak(u);
+}
+function speakQ(){const c=cur();if(c)say((st.log.length?"":t().hello+" ")+t().ask[c])}
+function speakResults(){
+  const r=results();
+  say([t().res].concat(r.map(x=>pick(x.s.name)+": "+pick(x.s.who)),[t().unc]).join(". "),true);
+}
+
+/* ---------- speech in ---------- */
+let rec=null;
+function listen(){
+  if(st.listening){rec&&rec.stop();return}
+  if(SS)SS.cancel();
+  rec=new SR();rec.lang=LC[st.lang];rec.interimResults=false;
+  rec.onstart=()=>{st.listening=true;st.err="";paintMic()};
+  rec.onresult=e=>submit(e.results[0][0].transcript);
+  rec.onerror=()=>{st.err=t().sttFail;paintMic()};
+  rec.onend=()=>{st.listening=false;paintMic()};
+  try{rec.start()}catch(e){st.err=t().sttFail;paintMic()}
+}
+function paintMic(){
+  const b=document.getElementById("mic"),s=document.getElementById("stat");if(!b)return;
+  b.classList.toggle("on",st.listening);b.setAttribute("aria-pressed",st.listening);
+  b.querySelector("span").textContent=st.listening?t().stop:t().speak;
+  s.textContent=st.listening?t().listening:st.err;
+}
+function paintNotes(){
+  const n=document.getElementById("vnote");if(!n||!st.lang)return;
+  n.textContent=[SR?"":t().noSTT,(SS&&voiceOK())?"":t().noVoice].filter(Boolean).join(" ");
+}
+if(SS)SS.onvoiceschanged=paintNotes;
+
+/* ---------- results ---------- */
+function results(){
+  const a=st.ans;
+  return SCH.map(s=>{const rn=s.need.includes(a.need),ro=s.occ.includes(a.occ),ra=s.age.includes(a.age);
+    return{s,rn,ro,ra,sc:(rn?3:0)+(ro?2:0)+(ra?1:0)}}).filter(r=>r.sc>=2).sort((x,y)=>y.sc-x.sc).slice(0,3);
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.documentElement.lang=st.lang||"en";
+  const hd=document.getElementById("hd"),app=document.getElementById("app");
+  hd.innerHTML='<div class="logo">🤝 JanSathi</div>'+(st.lang?'<label><span class="sr">Language</span><select id="lsel">'+Object.keys(LN).map(k=>`<option value="${k}" lang="${k}"${k===st.lang?" selected":""}>${LN[k]}</option>`).join("")+"</select></label>":"");
+  if(!st.lang){
+    app.innerHTML=`<h1>JanSathi</h1><p class="sub">Choose your language · भाषा चुनें · ভাষা বেছে নিন · ଭାଷା ବାଛନ୍ତୁ</p>
+    <div class="langs">${Object.keys(LN).map(k=>`<button class="p" data-a="lang" data-v="${k}" lang="${k}">${LN[k]}</button>`).join("")}</div>
+    <div class="banner">${T.en.demo}</div><p class="note">${T.en.priv}</p>`;
+    return;
+  }
+  const c=cur();
+  if(c){
+    const log=st.log.map(s=>`<div class="msg">${t().ask[s]}</div><div class="msg u">${label(s,st.ans[s])}</div>`).join("");
+    app.innerHTML=`<h1>${t().tag}</h1><div class="banner">${t().demo}</div><div id="vnote" class="note"></div>
+    <div id="log" aria-live="polite">${st.log.length?"":`<div class="msg">${t().hello}</div>`}${log}<div class="msg" id="q">${t().ask[c]}</div></div>
+    ${st.msg?`<p role="alert" class="banner">${st.msg}</p>`:""}
+    <div class="chips">${Object.entries(t()[OPT[c]]).map(([k,v])=>`<button data-a="chip" data-v="${k}">${v}</button>`).join("")}</div>
+    <div class="ctl">${SR?`<button id="mic" class="mic" data-a="mic" aria-pressed="false"><span>${t().speak}</span></button>`:""}<div id="stat" role="status" aria-live="polite"></div></div>
+    <form id="f"><input type="text" id="ti" placeholder="${t().ph}" aria-label="${t().ph}" autocomplete="off"><button class="p" type="submit">${t().send}</button></form>
+    <label class="tg"><input type="checkbox" id="sp"${st.speak?" checked":""}> ${t().reply}</label><p class="note">${t().priv}</p>`;
+    paintNotes();paintMic();
+    document.getElementById("q").scrollIntoView({block:"end"});
+    return;
+  }
+  const r=results(),a=st.ans;
+  const said=STEPS.map(s=>label(s,a[s])).join(" · ");
+  const cards=r.map(({s,rn,ro,ra})=>{const d=s.en;
+    const why=[rn&&t().whyNeed,ro&&t().whyOcc,ra&&t().whyAge].filter(Boolean).map(x=>`<li>${x}</li>`).join("");
+    return `<article class="card"><span class="tag">DEMO</span><h2>${pick(s.name)}</h2>
+    <p><strong>${t().who}:</strong> ${pick(s.who)}</p>
+    <div class="fit"><strong>${t().whyT}</strong><ul>${why}</ul></div>
+    ${st.lang!=="en"?`<p class="note">${t().enNote}</p>`:""}
+    <h3>${t().elig}</h3><ul>${d.elig.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <h3>${t().ben}</h3><p>${d.ben}</p>
+    <h3>${t().steps}</h3>${d.steps.map((x,i)=>{const k=s.id+i;return `<label class="chk"><input type="checkbox" data-a="chk" data-k="${k}"${st.checks[k]?" checked":""}><span>${x}</span></label>`}).join("")}
+    <p><a href="${s.src}" target="_blank" rel="noopener">${t().src}: ${s.src.replace("https://","")} ↗</a></p></article>`}).join("");
+  app.innerHTML=`<h1>${t().res}</h1><div class="banner">${t().demo}</div>
+  <p class="sub"><strong>${t().youSaid}:</strong> ${said}</p>
+  ${r.length?cards:`<p>${t().noMatch}</p>`}
+  <div class="banner" role="note">${t().unc}<br>${t().confirm}</div>
+  <div class="row"><button class="p" data-a="listen">🔊 ${t().listenRes}</button><button data-a="over">${t().over}</button><button data-a="change">${t().change}</button></div>
+  <p><a href="${MYSCHEME}" target="_blank" rel="noopener">${t().official} ↗</a></p><div id="vnote" class="note"></div>`;
+  paintNotes();
+}
+
+/* ---------- events ---------- */
+function setLang(l,speak){if(SS)SS.cancel();if(rec&&st.listening)rec.stop();st.lang=l;st.msg="";st.err="";render();if(speak)speakQ()}
+function reset(){if(SS)SS.cancel();st.ans={};st.log=[];st.checks={};st.msg="";render();speakQ()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="lang")setLang(b.dataset.v,true);
+  else if(a==="chip")commit(cur(),b.dataset.v);
+  else if(a==="mic")listen();
+  else if(a==="listen")speakResults();
+  else if(a==="over")reset();
+  else if(a==="change"){if(SS)SS.cancel();st.lang=null;render()}
+});
+document.addEventListener("change",e=>{
+  const x=e.target;
+  if(x.id==="lsel")setLang(x.value,false);
+  else if(x.id==="sp"){st.speak=x.checked;if(!x.checked&&SS)SS.cancel()}
+  else if(x.dataset.a==="chk")st.checks[x.dataset.k]=x.checked;
+});
+document.addEventListener("submit",e=>{e.preventDefault();const i=document.getElementById("ti");submit(i.value)});
+render();
+</script>
+</body>
+</html>
