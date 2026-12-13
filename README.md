@@ -58,3 +58,6 @@ Scheme names and the "who it may help" line are localized. **Eligibility, benefi
 4. Re-test speech recognition and synthesis for each target language on real low-end Android devices and your intended browsers.
 5. Add a data-freshness process and a way for users to report wrong information.
 6. Complete a privacy and accessibility review (screen readers, large text, low connectivity) before any public launch.
+
+
+author- Debasmita Bose
