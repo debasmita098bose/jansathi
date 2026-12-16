@@ -60,4 +60,4 @@ Scheme names and the "who it may help" line are localized. **Eligibility, benefi
 6. Complete a privacy and accessibility review (screen readers, large text, low connectivity) before any public launch.
 
 
-author- Debasmita Bose
+Author- Debasmita Bose
